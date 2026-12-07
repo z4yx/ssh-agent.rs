@@ -34,6 +34,14 @@ fn pubkey_blob_serialization() {
     });
     let serde_ecdsa_key = PublicKey::from_blob(&ecdsa_key.to_blob().unwrap()).unwrap();
     assert_eq!(ecdsa_key, serde_ecdsa_key);
+
+    let mldsa_key = PublicKey::MlDsa44Ed25519(MlDsa44Ed25519PublicKey {
+        pk: vec![7; 1344]
+    });
+    let blob = mldsa_key.to_blob().unwrap();
+    assert_eq!(&blob[4..23], b"ssh-mldsa44-ed25519");
+    assert_eq!(blob.len(), 4 + 19 + 4 + 1344);
+    assert_eq!(mldsa_key, PublicKey::from_blob(&blob).unwrap());
 }
 
 #[test]

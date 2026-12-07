@@ -45,6 +45,13 @@ pub struct SkEd25519PublicKey {
     pub application: String,
 }
 
+/// An `ssh-mldsa44-ed25519` composite public key, as in OpenSSH 10.6.
+#[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
+pub struct MlDsa44Ed25519PublicKey {
+    /// The ML-DSA-44 public key (1312 bytes) followed by the Ed25519 one (32 bytes).
+    pub pk: Vec<u8>,
+}
+
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub enum PublicKey {
     Dss(DssPublicKey),
@@ -53,6 +60,7 @@ pub enum PublicKey {
     Rsa(RsaPublicKey),
     EcDsa(EcDsaPublicKey),
     SkEcDsa(SkEcDsaPublicKey),
+    MlDsa44Ed25519(MlDsa44Ed25519PublicKey),
 }
 
 impl KeyType for RsaPublicKey {
@@ -85,6 +93,10 @@ impl KeyType for SkEcDsaPublicKey {
     fn key_type(&self) -> String {
         format!("{}-{}@openssh.com", Self::KEY_TYPE, self.identifier)
     }
+}
+
+impl KeyType for MlDsa44Ed25519PublicKey {
+    const KEY_TYPE: &'static str = "ssh-mldsa44-ed25519";
 }
 
 impl From<PrivateKey> for PublicKey {
@@ -193,7 +205,8 @@ impl_key_type_enum_ser_de!(
     (PublicKey::EcDsa, EcDsaPublicKey),
     (PublicKey::SkEcDsa, SkEcDsaPublicKey),
     (PublicKey::Ed25519, Ed25519PublicKey),
-    (PublicKey::SkEd25519, SkEd25519PublicKey)
+    (PublicKey::SkEd25519, SkEd25519PublicKey),
+    (PublicKey::MlDsa44Ed25519, MlDsa44Ed25519PublicKey)
 );
 
 
